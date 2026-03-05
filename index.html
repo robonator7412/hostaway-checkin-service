@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AirNotify — Booking Notifications for Airbnb Hosts</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,600;0,700;1,300&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --red: #FF385C;
+      --red-dark: #d9304e;
+      --bg: #FFF8F5;
+      --surface: #FFFFFF;
+      --border: #F0E8E4;
+      --text: #1A0A05;
+      --muted: #9B7B6E;
+      --success: #00A699;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── AUTH SCREEN ─────────────────────────────────── */
+    #auth-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: var(--bg);
+    }
+
+    .auth-card {
+      background: white;
+      border-radius: 20px;
+      padding: 48px 40px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 4px 32px rgba(255, 56, 92, 0.08);
+      border: 1px solid var(--border);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 32px;
+    }
+
+    .logo-icon {
+      width: 40px;
+      height: 40px;
+      background: var(--red);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    .logo-text {
+      font-family: 'Fraunces', serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .auth-tabs {
+      display: flex;
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 4px;
+      margin-bottom: 28px;
+    }
+
+    .auth-tab {
+      flex: 1;
+      padding: 9px;
+      border: none;
+      background: transparent;
+      border-radius: 8px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .auth-tab.active {
+      background: white;
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+
+    .field { margin-bottom: 16px; }
+    .field label { display: block; font-size: 13px; font-weight: 500; color: var(--muted); margin-bottom: 6px; }
+
+    .field input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      color: var(--text);
+      background: white;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .field input:focus { border-color: var(--red); }
+
+    .btn-primary {
+      width: 100%;
+      padding: 14px;
+      background: var(--red);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      margin-top: 8px;
+    }
+
+    .btn-primary:hover { background: var(--red-dark); }
+    .btn-primary:active { transform: scale(0.98); }
+
+    .auth-error {
+      background: #FFF0F0;
+      color: #CC2040;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13px;
+      margin-top: 12px;
+      display: none;
+    }
+
+    /* ── DASHBOARD ───────────────────────────────────── */
+    #dashboard { display: none; }
+
+    .topbar {
+      background: white;
+      border-bottom: 1px solid var(--border);
+      padding: 0 32px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .topbar-logo {
+      font-family: 'Fraunces', serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .topbar-actions { display: flex; align-items: center; gap: 16px; }
+
+    .btn-ghost {
+      padding: 7px 14px;
+      background: transparent;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-ghost:hover { border-color: var(--red); color: var(--red); }
+
+    .content { max-width: 900px; margin: 0 auto; padding: 40px 24px; }
+
+    .greeting {
+      margin-bottom: 36px;
+    }
+    .greeting h1 {
+      font-family: 'Fraunces', serif;
+      font-size: 32px;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+    .greeting h1 em { font-style: italic; color: var(--red); }
+    .greeting p { color: var(--muted); margin-top: 6px; font-size: 15px; }
+
+    /* Stats */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .stat-card {
+      background: white;
+      border-radius: 14px;
+      padding: 22px 24px;
+      border: 1px solid var(--border);
+    }
+
+    .stat-label { font-size: 12px; font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .stat-value { font-family: 'Fraunces', serif; font-size: 36px; font-weight: 600; margin-top: 6px; }
+    .stat-value.red { color: var(--red); }
+
+    /* Setup card */
+    .setup-card {
+      background: linear-gradient(135deg, #FFF0F2 0%, #FFF8F5 100%);
+      border: 1.5px solid #FFDDE2;
+      border-radius: 16px;
+      padding: 28px 32px;
+      margin-bottom: 28px;
+    }
+
+    .setup-card h2 {
+      font-family: 'Fraunces', serif;
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .setup-card p { color: var(--muted); font-size: 14px; margin-bottom: 20px; }
+
+    .inbound-address-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: white;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 20px;
+    }
+
+    .inbound-address-box code {
+      flex: 1;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 14px;
+      color: var(--red);
+    }
+
+    .btn-copy {
+      padding: 6px 12px;
+      background: var(--red);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    .steps { display: flex; flex-direction: column; gap: 10px; }
+
+    .step {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 14px;
+      background: white;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .step-num {
+      width: 24px;
+      height: 24px;
+      background: var(--red);
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .step p { font-size: 14px; line-height: 1.5; }
+    .step code { background: var(--bg); padding: 1px 6px; border-radius: 4px; font-size: 12px; color: var(--red); }
+
+    /* Bookings table */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-family: 'Fraunces', serif;
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .bookings-table {
+      background: white;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    table { width: 100%; border-collapse: collapse; }
+    th {
+      padding: 12px 20px;
+      text-align: left;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+
+    td { padding: 14px 20px; font-size: 14px; border-bottom: 1px solid var(--border); }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--bg); }
+
+    .guest-name { font-weight: 600; color: var(--text); }
+    .date-range { color: var(--muted); font-size: 13px; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .badge-sent { background: #E6FAF8; color: var(--success); }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 24px;
+      color: var(--muted);
+    }
+    .empty-state .icon { font-size: 40px; margin-bottom: 12px; }
+    .empty-state h3 { font-family: 'Fraunces', serif; font-size: 18px; color: var(--text); margin-bottom: 6px; }
+    .empty-state p { font-size: 14px; }
+
+    /* Settings panel */
+    .settings-card {
+      background: white;
+      border-radius: 14px;
+      padding: 28px 32px;
+      border: 1px solid var(--border);
+      margin-top: 28px;
+    }
+
+    .settings-card h2 { font-family: 'Fraunces', serif; font-size: 18px; font-weight: 600; margin-bottom: 20px; }
+
+    .settings-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+    .btn-save {
+      padding: 11px 24px;
+      background: var(--text);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s;
+      margin-top: 8px;
+    }
+    .btn-save:hover { opacity: 0.8; }
+
+    .toast {
+      position: fixed;
+      bottom: 28px;
+      right: 28px;
+      background: var(--text);
+      color: white;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      transform: translateY(80px);
+      opacity: 0;
+      transition: all 0.3s;
+      z-index: 100;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    @media (max-width: 600px) {
+      .stats-row { grid-template-columns: 1fr; }
+      .settings-row { grid-template-columns: 1fr; }
+      .topbar { padding: 0 16px; }
+      .content { padding: 24px 16px; }
+      .auth-card { padding: 32px 24px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── AUTH SCREEN ──────────────────────────────────── -->
+<div id="auth-screen">
+  <div class="auth-card">
+    <div class="logo">
+      <div class="logo-icon">🏠</div>
+      <span class="logo-text">AirNotify</span>
+    </div>
+
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchTab('login')">Sign In</button>
+      <button class="auth-tab" onclick="switchTab('register')">Create Account</button>
+    </div>
+
+    <!-- Login Form -->
+    <div id="login-form">
+      <div class="field">
+        <label>Email</label>
+        <input type="email" id="login-email" placeholder="you@example.com">
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="login-password" placeholder="••••••••">
+      </div>
+      <button class="btn-primary" onclick="login()">Sign In</button>
+    </div>
+
+    <!-- Register Form -->
+    <div id="register-form" style="display:none">
+      <div class="field">
+        <label>Your Name</label>
+        <input type="text" id="reg-name" placeholder="Jane Smith">
+      </div>
+      <div class="field">
+        <label>Email (for login)</label>
+        <input type="email" id="reg-email" placeholder="you@example.com">
+      </div>
+      <div class="field">
+        <label>Notification Email <span style="color:var(--muted);font-weight:400">(where booking alerts go)</span></label>
+        <input type="email" id="reg-notify" placeholder="Same as above, or another email">
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="reg-password" placeholder="Min 8 characters">
+      </div>
+      <button class="btn-primary" onclick="register()">Create Account</button>
+    </div>
+
+    <div class="auth-error" id="auth-error"></div>
+  </div>
+</div>
+
+<!-- ── DASHBOARD ─────────────────────────────────────── -->
+<div id="dashboard">
+  <div class="topbar">
+    <div class="topbar-logo">🏠 AirNotify</div>
+    <div class="topbar-actions">
+      <span id="topbar-email" style="font-size:13px;color:var(--muted)"></span>
+      <button class="btn-ghost" onclick="logout()">Sign out</button>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="greeting">
+      <h1>Good to see you, <em id="greeting-name">there</em>.</h1>
+      <p>Your Airbnb bookings, delivered straight to your inbox.</p>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-label">Total Bookings</div>
+        <div class="stat-value red" id="stat-total">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">This Month</div>
+        <div class="stat-value" id="stat-month">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Notify Email</div>
+        <div class="stat-value" style="font-size:14px;margin-top:10px;font-family:'DM Sans'" id="stat-notify">—</div>
+      </div>
+    </div>
+
+    <!-- Setup Card -->
+    <div class="setup-card">
+      <h2>📬 Connect your Airbnb</h2>
+      <p>Forward your Airbnb confirmation emails to your unique address below. Takes 2 minutes.</p>
+
+      <div class="inbound-address-box">
+        <code id="inbound-address">loading...</code>
+        <button class="btn-copy" onclick="copyAddress()">Copy</button>
+      </div>
+
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <p>Open <strong>Gmail</strong> → Settings → See all settings → <strong>Forwarding and POP/IMAP</strong></p>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <p>Go to <strong>Filters and Blocked Addresses</strong> → Create a new filter. Set <strong>From</strong> to <code>automated@airbnb.com</code></p>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <p>Click <strong>Forward to</strong> and enter your AirNotify address above. Done!</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bookings -->
+    <div class="section-header">
+      <div class="section-title">Recent Bookings</div>
+      <button class="btn-ghost" onclick="loadBookings()" style="font-size:12px">↻ Refresh</button>
+    </div>
+
+    <div class="bookings-table">
+      <div id="bookings-container">
+        <div class="empty-state">
+          <div class="icon">📭</div>
+          <h3>No bookings yet</h3>
+          <p>Once you connect your Airbnb email, bookings will appear here.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings -->
+    <div class="settings-card">
+      <h2>Settings</h2>
+      <div class="settings-row">
+        <div class="field">
+          <label>Notification Email</label>
+          <input type="email" id="settings-notify" placeholder="your@email.com">
+        </div>
+        <div class="field">
+          <label>Email Subject Line</label>
+          <input type="text" id="settings-subject" placeholder="New Airbnb Booking!">
+        </div>
+      </div>
+      <button class="btn-save" onclick="saveSettings()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // ── Config ──────────────────────────────────────────────────────────────────
+  const API = 'http://localhost:3000'; // Change to your deployed backend URL
+  let token = localStorage.getItem('airnotify_token');
+  let currentClient = null;
+
+  // ── Init ────────────────────────────────────────────────────────────────────
+  if (token) {
+    showDashboard();
+    loadAll();
+  }
+
+  // ── Auth ────────────────────────────────────────────────────────────────────
+  function switchTab(tab) {
+    document.querySelectorAll('.auth-tab').forEach((t, i) => {
+      t.classList.toggle('active', (i === 0) === (tab === 'login'));
+    });
+    document.getElementById('login-form').style.display = tab === 'login' ? 'block' : 'none';
+    document.getElementById('register-form').style.display = tab === 'register' ? 'block' : 'none';
+    clearAuthError();
+  }
+
+  async function login() {
+    const email = document.getElementById('login-email').value.trim();
+    const password = document.getElementById('login-password').value;
+    if (!email || !password) return showAuthError('Please fill in all fields');
+
+    try {
+      const res = await fetch(`${API}/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
+      const data = await res.json();
+      if (!res.ok) return showAuthError(data.error || 'Login failed');
+
+      token = data.token;
+      currentClient = data.client;
+      localStorage.setItem('airnotify_token', token);
+      showDashboard();
+      loadAll();
+    } catch {
+      showAuthError('Could not connect to server');
+    }
+  }
+
+  async function register() {
+    const name = document.getElementById('reg-name').value.trim();
+    const email = document.getElementById('reg-email').value.trim();
+    const notifyEmail = document.getElementById('reg-notify').value.trim();
+    const password = document.getElementById('reg-password').value;
+    if (!name || !email || !password) return showAuthError('Please fill in all fields');
+
+    try {
+      const res = await fetch(`${API}/auth/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, password, notifyEmail: notifyEmail || email }),
+      });
+      const data = await res.json();
+      if (!res.ok) return showAuthError(data.error || 'Registration failed');
+
+      token = data.token;
+      currentClient = data.client;
+      localStorage.setItem('airnotify_token', token);
+      showDashboard();
+      loadAll();
+    } catch {
+      showAuthError('Could not connect to server');
+    }
+  }
+
+  function logout() {
+    token = null;
+    currentClient = null;
+    localStorage.removeItem('airnotify_token');
+    document.getElementById('dashboard').style.display = 'none';
+    document.getElementById('auth-screen').style.display = 'flex';
+  }
+
+  function showAuthError(msg) {
+    const el = document.getElementById('auth-error');
+    el.textContent = msg;
+    el.style.display = 'block';
+  }
+
+  function clearAuthError() {
+    document.getElementById('auth-error').style.display = 'none';
+  }
+
+  function showDashboard() {
+    document.getElementById('auth-screen').style.display = 'none';
+    document.getElementById('dashboard').style.display = 'block';
+  }
+
+  // ── Dashboard Data ───────────────────────────────────────────────────────────
+  async function loadAll() {
+    await loadClient();
+    await loadStats();
+    await loadBookings();
+  }
+
+  async function loadClient() {
+    try {
+      const res = await apiFetch('/clients/me');
+      currentClient = await res.json();
+      document.getElementById('greeting-name').textContent = currentClient.name.split(' ')[0];
+      document.getElementById('topbar-email').textContent = currentClient.email;
+      document.getElementById('inbound-address').textContent = currentClient.inbound_address;
+      document.getElementById('stat-notify').textContent = currentClient.notify_email;
+      document.getElementById('settings-notify').value = currentClient.notify_email;
+      document.getElementById('settings-subject').value = currentClient.custom_subject || '';
+    } catch (e) {
+      if (e.status === 401) logout();
+    }
+  }
+
+  async function loadStats() {
+    try {
+      const res = await apiFetch('/clients/me/stats');
+      const data = await res.json();
+      document.getElementById('stat-total').textContent = data.total;
+      document.getElementById('stat-month').textContent = data.thisMonth;
+    } catch {}
+  }
+
+  async function loadBookings() {
+    try {
+      const res = await apiFetch('/clients/me/bookings');
+      const bookings = await res.json();
+      renderBookings(bookings);
+    } catch {}
+  }
+
+  function renderBookings(bookings) {
+    const container = document.getElementById('bookings-container');
+    if (!bookings.length) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <div class="icon">📭</div>
+          <h3>No bookings yet</h3>
+          <p>Once you connect your Airbnb email, bookings will appear here.</p>
+        </div>`;
+      return;
+    }
+
+    container.innerHTML = `
+      <table>
+        <thead>
+          <tr>
+            <th>Guest</th>
+            <th>Check-in</th>
+            <th>Check-out</th>
+            <th>Guests</th>
+            <th>Notified</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${bookings.map(b => `
+            <tr>
+              <td class="guest-name">${b.guest_name || '—'}</td>
+              <td class="date-range">${b.check_in || '—'}</td>
+              <td class="date-range">${b.check_out || '—'}</td>
+              <td>${b.guests_count || '—'}</td>
+              <td style="color:var(--muted);font-size:13px">${formatDate(b.notified_at)}</td>
+              <td><span class="badge badge-sent">Sent</span></td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>`;
+  }
+
+  async function saveSettings() {
+    const notifyEmail = document.getElementById('settings-notify').value.trim();
+    const customSubject = document.getElementById('settings-subject').value.trim();
+    try {
+      await apiFetch('/clients/me', {
+        method: 'PATCH',
+        body: JSON.stringify({ notifyEmail, customSubject }),
+      });
+      showToast('Settings saved ✓');
+      loadClient();
+    } catch {
+      showToast('Failed to save settings');
+    }
+  }
+
+  // ── Utils ────────────────────────────────────────────────────────────────────
+  function copyAddress() {
+    const addr = document.getElementById('inbound-address').textContent;
+    navigator.clipboard.writeText(addr).then(() => showToast('Copied to clipboard!'));
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+
+  function formatDate(iso) {
+    if (!iso) return '—';
+    return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  }
+
+  async function apiFetch(path, options = {}) {
+    const res = await fetch(`${API}${path}`, {
+      ...options,
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+        ...(options.headers || {}),
+      },
+    });
+    if (res.status === 401) {
+      const err = new Error('Unauthorized');
+      err.status = 401;
+      throw err;
+    }
+    return res;
+  }
+</script>
+</body>
+</html>
